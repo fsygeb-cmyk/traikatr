@@ -1,6 +1,6 @@
 import { layout, esc, displayTitle, sourceBadge, typeAr, statusAr, fmtMembers } from './layout'
 import { similar, getSeedById } from '../data'
-import { liveAnime } from '../jikan'
+import { liveAnime, liveEpisodes } from '../jikan'
 import { arGenre, SEASON_AR, SOURCE_AR, RATING_AR, fmtNum, fmtDate } from '../i18n'
 import type { Anime } from '../types'
 
@@ -21,6 +21,7 @@ const RELATION_AR: Record<string, string> = {
 
 export async function animePage(id: number): Promise<string | null> {
   const live = await liveAnime(id)
+  const epsLive = await liveEpisodes(id, 1)
   const a: Anime | null = live || getSeedById(id)
   if (!a) return null
   const from = live ? 'live' : 'seed'
@@ -146,6 +147,27 @@ export async function animePage(id: number): Promise<string | null> {
       <div class="links">
         ${a.relations.map((r) => `<a class="chip alt" href="/anime/${r.id}">${esc(RELATION_AR[r.relation] || r.relation)}: ${esc(r.title)}</a>`).join('')}
       </div>
+    </section>` : ''}
+
+
+    ${epsLive && epsLive.items.length ? `
+    <section class="section">
+      <div class="section-head">
+        <h2>قائمة الحلقات</h2>
+        <span class="muted small">للمتابعة والعلم فقط — لا يوجد تشغيل داخل الموقع</span>
+      </div>
+      <div class="eps" id="eps">
+        ${epsLive.items.map((e) => `
+          <div class="ep" data-ep-row="${e.id}">
+            <div class="n">${e.id}</div>
+            <div class="info">
+              <div class="t">${esc(e.title)}</div>
+              <div class="m muted">${esc([e.aired ? fmtDate(e.aired) : '', e.filler ? 'حلقة حشو' : '', e.recap ? 'ملخّص' : '', e.score ? '★ ' + e.score : ''].filter(Boolean).join(' · '))}</div>
+            </div>
+            <button class="watch" data-watch="${e.id}" aria-pressed="false">تحديد كمشاهَدة</button>
+          </div>`).join('')}
+      </div>
+      ${epsLive.hasNext ? '<div class="center" style="margin-top:16px"><button class="btn" id="epsMore" data-page="2">الحلقات التالية</button></div>' : ''}
     </section>` : ''}
 
     ${recs.length ? `

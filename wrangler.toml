@@ -9,3 +9,13 @@ command = ""
 
 [placement]
 mode = "smart"
+
+# ---- الحسابات (اختياري) ----
+# أنشئ مساحة KV مرة واحدة:
+#   npx wrangler kv:namespace create USERS
+# ثم انسخ المعرّفين اللذين يظهران لك هنا وأزل علامات # :
+# [[kv_namespaces]]
+# binding = "USERS"
+# id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+# preview_id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+# للتجربة محلياً بدون إنشاء: npx wrangler dev --kv USERS

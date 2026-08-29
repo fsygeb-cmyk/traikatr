@@ -4,9 +4,10 @@ import { CLIENT_JS } from './assets/client'
 import { homePage } from './views/home'
 import { browsePage, suggestJson, listJson } from './views/browse'
 import { animePage } from './views/anime'
-import { genresPage, seasonalPage, watchlistPage, aboutPage, notFoundPage, sitemap, ROBOTS } from './views/pages'
+import { genresPage, seasonalPage, watchlistPage, aboutPage, notFoundPage, sitemap, ROBOTS, authPage, accountPage } from './views/pages'
+import { kv, getUser, createUser, verifyUser, newSession, sessionUser, endSession, setSessionCookie, clearSessionCookie, saveUser } from './auth'
 import { browseSeed, getSeedById, getSeedByIds, randomAnime } from './data'
-import { liveAnime } from './jikan'
+import { liveAnime, liveEpisodes } from './jikan'
 import { esc } from './views/layout'
 
 const app = new Hono<{ Bindings: Record<string, string> }>()
@@ -96,6 +97,92 @@ app.get('/api/anime/:id', async (c) => {
 })
 
 app.get('/api/health', (c) => c.json({ ok: true, ts: Date.now() }))
+
+
+/* ------------------------------ الحسابات ------------------------------ */
+const NO_KV = 'الحسابات تحتاج تهيئة مساحة KV على Cloudflare — راجع README.'
+
+app.get('/register', (c) => c.html(authPage('register', '', kv(c) ? '' : NO_KV)))
+app.get('/login', (c) => c.html(authPage('login', '', kv(c) ? '' : NO_KV)))
+
+app.post('/register', async (c) => {
+  if (!kv(c)) return c.html(authPage('register', NO_KV), 503)
+  const b = await c.req.parseBody()
+  const email = String(b.email || '').trim().toLowerCase()
+  const name = String(b.name || '').trim()
+  const pass = String(b.password || '')
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return c.html(authPage('register', 'بريد إلكتروني غير صحيح.'), 400)
+  if (pass.length < 6) return c.html(authPage('register', 'كلمة المرور قصيرة (6 أحرف على الأقل).'), 400)
+  if (await getUser(c, email)) return c.html(authPage('register', 'هذا البريد مسجّل مسبقاً. سجّل الدخول.'), 400)
+  await createUser(c, email, name, pass)
+  setSessionCookie(c, await newSession(c, email))
+  return c.redirect('/account', 303)
+})
+
+app.post('/login', async (c) => {
+  if (!kv(c)) return c.html(authPage('login', NO_KV), 503)
+  const b = await c.req.parseBody()
+  const email = String(b.email || '').trim().toLowerCase()
+  const pass = String(b.password || '')
+  const u = await verifyUser(c, email, pass)
+  if (!u) return c.html(authPage('login', 'البريد أو كلمة المرور غير صحيحة.'), 401)
+  setSessionCookie(c, await newSession(c, email))
+  return c.redirect('/account', 303)
+})
+
+app.post('/logout', async (c) => {
+  await endSession(c)
+  clearSessionCookie(c)
+  return c.redirect('/', 303)
+})
+
+app.get('/account', async (c) => {
+  const u = await sessionUser(c)
+  if (!u) return c.redirect('/login', 303)
+  const ids = [...(u.lists?.fav || []), ...(u.lists?.watching || []).map((x: any) => x.id), ...(u.lists?.planned || [])]
+  const items = getSeedByIds(ids.slice(0, 60))
+  const episodes = Object.keys(u.watched || {}).reduce((n, k) => n + ((u.watched[k] || []).length), 0)
+  const hours = items.reduce((n, a) => n + ((a.episodes || 0) * 24) / 60, 0)
+  return c.html(accountPage(u, {
+    fav: (u.lists?.fav || []).length,
+    watching: (u.lists?.watching || []).length,
+    planned: (u.lists?.planned || []).length,
+    episodes,
+    hours,
+  }, items))
+})
+
+app.get('/api/me', async (c) => {
+  const u = await sessionUser(c)
+  if (!u) return c.json({ ok: false })
+  return c.json({ ok: true, name: u.name, email: u.email, lists: u.lists, watched: u.watched, ratings: u.ratings })
+})
+
+app.post('/api/sync', async (c) => {
+  const u = await sessionUser(c)
+  if (!u) return c.json({ ok: false, error: 'no-session' }, 401)
+  let body: any = {}
+  try { body = await c.req.json() } catch { return c.json({ ok: false, error: 'bad-json' }, 400) }
+  if (body.lists) {
+    u.lists = {
+      fav: Array.isArray(body.lists.fav) ? body.lists.fav.slice(0, 2000) : u.lists.fav,
+      watching: Array.isArray(body.lists.watching) ? body.lists.watching.slice(0, 2000) : u.lists.watching,
+      planned: Array.isArray(body.lists.planned) ? body.lists.planned.slice(0, 2000) : u.lists.planned,
+    }
+  }
+  if (body.watched && typeof body.watched === 'object') u.watched = body.watched
+  if (body.ratings && typeof body.ratings === 'object') u.ratings = body.ratings
+  await saveUser(c, u)
+  return c.json({ ok: true, savedAt: Date.now() })
+})
+
+app.get('/api/episodes/:id', async (c) => {
+  const id = Number(c.req.param('id'))
+  const page = Number(c.req.query('page') || 1) || 1
+  if (!Number.isFinite(id)) return c.json({ items: [], hasNext: false }, 400)
+  const r = await liveEpisodes(id, page)
+  return c.json(r || { items: [], hasNext: false, offline: true }, 200, { 'cache-control': 'public, max-age=3600' })
+})
 
 app.notFound((c) => c.html(notFoundPage(), 404))
 

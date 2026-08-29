@@ -106,6 +106,7 @@ export const CLIENT_JS = `
     }
     save(d);
     if(window.renderLists)window.renderLists();
+    if(typeof syncAccount==='function')syncAccount();
   });
 
   document.addEventListener('click',function(e){
@@ -168,6 +169,54 @@ export const CLIENT_JS = `
   window.renderLists=renderLists;
   if(document.querySelector('[data-list-section]'))renderLists();
   updateBadge();
+
+
+  /* ---------------- الحلقات: تحديد المشاهَدة ---------------- */
+  function watchedOf(id){try{return (JSON.parse(localStorage.getItem('traikatr:watched:v1')||'{}')[id])||[];}catch(e){return [];}}
+  function setWatched(id,arr){try{var w=JSON.parse(localStorage.getItem('traikatr:watched:v1')||'{}');w[id]=arr;localStorage.setItem('traikatr:watched:v1',JSON.stringify(w));}catch(e){}}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-watch]');if(!b)return;
+    e.preventDefault();
+    var m=/\/anime\/(\d+)/.exec(location.pathname);if(!m)return;
+    var id=+m[1],ep=+b.getAttribute('data-watch'),arr=watchedOf(id),i=arr.indexOf(ep);
+    if(i>-1){arr.splice(i,1);b.setAttribute('aria-pressed','false');b.textContent='تحديد كمشاهَدة';b.parentNode.classList.remove('done');}
+    else{arr.push(ep);b.setAttribute('aria-pressed','true');b.textContent='✓ شوهدت';b.parentNode.classList.add('done');}
+    setWatched(id,arr);toast(i>-1?'أُلغي التحديد':'رُصدت الحلقة ✓');syncAccount();
+  });
+  var em=document.getElementById('epsMore');
+  if(em){
+    em.addEventListener('click',function(){
+      var page=+em.getAttribute('data-page');
+      fetch('/api/episodes/'+location.pathname.split('/').pop()+'?page='+page).then(function(r){return r.json();}).then(function(d){
+        var box=document.getElementById('eps');if(!box||!d.items)return;
+        d.items.forEach(function(e){
+          if(document.querySelector('[data-ep-row="'+e.id+'"]'))return;
+          box.insertAdjacentHTML('beforeend','<div class="ep" data-ep-row="'+e.id+'"><div class="n">'+e.id+'</div><div class="info"><div class="t">'+esc(e.title)+'</div><div class="m muted">'+esc(e.aired||'')+'</div></div><button class="watch" data-watch="'+e.id+'" aria-pressed="false">تحديد كمشاهَدة</button></div>');
+        });
+        if(d.hasNext){em.setAttribute('data-page',page+1);}else{em.remove();}
+      });
+    });
+  }
+
+  /* ---------------- مزامنة الحساب (إن كان مسجّلاً) ---------------- */
+  var ACCOUNT=null;
+  function syncAccount(){
+    if(!ACCOUNT)return;
+    var data={lists:load(),watched:(function(){try{return JSON.parse(localStorage.getItem('traikatr:watched:v1')||'{}');}catch(e){return {};}})(),ratings:{}};
+    fetch('/api/sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)}).catch(function(){});
+  }
+  fetch('/api/me').then(function(r){return r.json();}).then(function(d){
+    if(!d||!d.ok)return;
+    ACCOUNT=d;
+    var loc=load(),changed=false;
+    if(d.lists){
+      ['fav','planned'].forEach(function(k){ (d.lists[k]||[]).forEach(function(id){ if(loc[k].indexOf(id)===-1){loc[k].push(id);changed=true;} }); });
+      (d.lists.watching||[]).forEach(function(x){ if(!loc.watching.some(function(y){return y.id===x.id;})){loc.watching.push(x);changed=true;} });
+      if(changed){save(loc);if(window.renderLists)window.renderLists();}
+    }
+    if(d.watched){try{var w=JSON.parse(localStorage.getItem('traikatr:watched:v1')||'{}');Object.keys(d.watched).forEach(function(k){ if(!w[k])w[k]=d.watched[k]; });localStorage.setItem('traikatr:watched:v1',JSON.stringify(w));}catch(e){}}
+    document.querySelectorAll('[data-account-name]').forEach(function(el){el.textContent=d.name||'حسابي';});
+  }).catch(function(){});
 
   /* ---------------- الفلاتر: إرسال تلقائي ---------------- */
   var form=document.getElementById('filters');

@@ -1,4 +1,4 @@
-import { layout, grid, esc, emptyState, sourceBadge } from './layout'
+import { layout, grid, esc, emptyState, sourceBadge, card } from './layout'
 import { GENRES, browseSeed, rowsForSitemap, type BrowseQuery } from '../data'
 import { seasonOptions } from './browse'
 import { arGenre, SEASON_AR, fmtNum } from '../i18n'
@@ -144,3 +144,50 @@ export const ROBOTS = `User-agent: *
 Allow: /
 Disallow: /api/
 `
+
+/* ------------------------------ الحساب ------------------------------ */
+
+export function authPage(mode: 'login' | 'register', err = '', note = ''): string {
+  const isReg = mode === 'register'
+  const body = `
+    <div style="max-width:460px;margin:40px auto">
+      <h1 style="margin:0 0 6px;font-size:1.6rem">${isReg ? 'إنشاء حساب' : 'تسجيل الدخول'}</h1>
+      <p class="muted">${isReg ? 'احفظ قوائمك وتقدّمك في الحلقات على الخادم واستخدمها من أي جهاز.' : 'ادخل لحسابك لمزامنة قوائمك.'}</p>
+      ${err ? `<p class="chip" style="background:rgba(251,113,133,.15);border-color:#fb7185;display:block;padding:10px">${esc(err)}</p>` : ''}
+      ${note ? `<p class="chip alt" style="display:block;padding:10px">${esc(note)}</p>` : ''}
+      <form method="post" class="filters" style="display:grid;gap:14px">
+        ${isReg ? '<div class="field"><label>الاسم</label><input name="name" placeholder="اسم العرض" autocomplete="name"></div>' : ''}
+        <div class="field"><label>البريد الإلكتروني</label><input name="email" type="email" required placeholder="you@example.com" autocomplete="email"></div>
+        <div class="field"><label>كلمة المرور</label><input name="password" type="password" required minlength="6" placeholder="6 أحرف على الأقل" autocomplete="${isReg ? 'new-password' : 'current-password'}"></div>
+        <button class="btn primary" type="submit">${isReg ? 'إنشاء الحساب' : 'دخول'}</button>
+      </form>
+      <p class="muted small" style="margin-top:16px">
+        ${isReg ? 'لديك حساب؟ <a href="/login">سجّل الدخول</a>' : 'ليس لديك حساب؟ <a href="/register">أنشئ حساباً</a>'}
+        · <a href="/about">ما هذا الموقع؟</a>
+      </p>
+      <p class="muted small">بياناتك تُخزّن في مساحة KV على حساب Cloudflare الخاص بك فقط.</p>
+    </div>`
+  return layout({ title: (isReg ? 'إنشاء حساب' : 'تسجيل الدخول') + ' — ترايكاتر أنمي', body })
+}
+
+export function accountPage(user: any, stats: { fav: number; watching: number; planned: number; episodes: number; hours: number }, items: any[]): string {
+  const body = `
+    <div style="margin:26px 0 8px">
+      <h1 style="margin:0 0 6px;font-size:1.6rem">حسابي 👤</h1>
+      <p class="muted">${esc(user.name)} · ${esc(user.email)}</p>
+    </div>
+    <div class="filters" style="display:flex;gap:20px;flex-wrap:wrap">
+      ${[['المفضلة', stats.fav], ['أشاهده', stats.watching], ['لاحقاً', stats.planned], ['حلقات متابَعة', stats.episodes], ['ساعات تقديرية', Math.round(stats.hours) + ' س']]
+        .map(([k, v]) => `<div class="stat"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`).join('')}
+    </div>
+    <section class="section">
+      <div class="section-head"><h2>قائمتي المحفوظة على الخادم</h2></div>
+      ${items.length ? `<div class="grid">${items.map(card).join('')}</div>` : '<p class="muted">قائمتك فارغة — أضف أنمي من أي صفحة.</p>'}
+    </section>
+    <div class="row" style="gap:10px;flex-wrap:wrap;margin:20px 0">
+      <a class="btn" href="/watchlist">فتح القوائم</a>
+      <a class="btn ghost" href="/api/me" target="_blank">بياناتي (JSON)</a>
+      <form method="post" action="/logout"><button class="btn ghost" type="submit">تسجيل الخروج</button></form>
+    </div>`
+  return layout({ title: 'حسابي — ترايكاتر أنمي', body, active: 'account' })
+}

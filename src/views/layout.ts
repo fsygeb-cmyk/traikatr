@@ -80,6 +80,7 @@ export function layout(o: LayoutOpts): string {
     ['/browse?sort=score', 'الأعلى تقييماً', 'top'],
     ['/genres', 'التصنيفات', 'genres'],
     ['/watchlist', 'قائمتي', 'watchlist'],
+    ['/account', 'حسابي', 'account'],
   ]
   const desc = o.description || 'ترايكاتر أنمي — دليل الأنمي العربي: تصفّف آلاف الأنمي، تابع موسم الأنمي الحالي، شاهد المعلومات والتقييمات والملخصات.'
   return `<!doctype html>

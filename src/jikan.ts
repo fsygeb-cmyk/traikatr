@@ -226,6 +226,26 @@ export async function liveSeason(season: string, year: number): Promise<Anime[] 
   return (res.data as any[]).map(fromJikan).filter((x): x is Anime => !!x)
 }
 
+/** قائمة الحلقات (معلومات فقط — بلا أي تشغيل) */
+export async function liveEpisodes(id: number, page = 1): Promise<{
+  items: { id: number; title: string; aired: string; filler: boolean; recap: boolean; score: number | null }[]
+  hasNext: boolean
+} | null> {
+  const res = await jikan(`/anime/${id}/episodes?page=${page}`, TTL.detail)
+  if (!res?.data) return null
+  return {
+    items: (res.data as any[]).map((e) => ({
+      id: e.mal_id,
+      title: e.title || e.title_romanji || e.title_japanese || `الحلقة ${e.mal_id}`,
+      aired: e.aired ? String(e.aired).slice(0, 10) : '',
+      filler: !!e.filler,
+      recap: !!e.recap,
+      score: e.score ?? null,
+    })),
+    hasNext: !!(res.pagination && res.pagination.has_next_page),
+  }
+}
+
 export async function liveTop(filter: 'airing' | 'upcoming' | 'bypopularity' | 'favorite' = 'airing'): Promise<Anime[] | null> {
   const res = await jikan(`/top/anime?filter=${filter}&limit=20`, TTL.list)
   if (!res?.data) return null
