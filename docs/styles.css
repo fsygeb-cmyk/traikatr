@@ -284,3 +284,6 @@ button,input,select{font:inherit;color:inherit}
   .section-head h2{font-size:1.15rem}
   .meta-table{grid-template-columns:1fr}
 }
+
+.errbox{display:grid;gap:10px;justify-items:start;padding:14px;border:1px dashed var(--line);border-radius:12px}
+.errbox .btn{justify-self:start}

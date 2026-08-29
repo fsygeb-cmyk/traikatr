@@ -424,7 +424,7 @@
       var th = (x.theme && (x.theme.openings || []).length) ? '<div class="chips" style="margin-top:14px"><span class="chip alt">الشارة: ' + esc((x.theme.openings || [])[0]) + '</span></div>' : '';
       box.innerHTML = h + th || '<p class="muted">لا يوجد عرض تشويقي أو روابط رسمية لهذا الأنمي.</p>';
     }).catch(function () {
-      var b = $('#live'); if (b) b.innerHTML = '<p class="muted">تعذّر الاتصال بـ MyAnimeList الآن (أو تجاوزت الحد المسموح). جرّب لاحقاً.</p>';
+      errBox('#live', 'تعذّر الاتصال بـ MyAnimeList الآن (أو تجاوزت الحد المسموح).');
     });
     return out;
   }
@@ -466,7 +466,7 @@
       var m = document.getElementById('epsMore');
       if (m) m.addEventListener('click', function () { loadEpisodes(a, +m.getAttribute('data-page')); });
     }).catch(function (e) {
-      box.innerHTML = '<p class="muted">' + (String(e.message) === 'rate' ? 'تم تجاوز الحد المسموح لطلبات MyAnimeList (60/دقيقة). انتظر قليلاً.' : 'تعذّر جلب الحلقات الآن — تحتاج اتصالاً بموقع MyAnimeList.') + '</p>';
+      errBox('#eps', String(e.message) === 'rate' ? 'تم تجاوز الحد المسموح لطلبات MyAnimeList (60/دقيقة). انتظر قليلاً.' : 'تعذّر جلب الحلقات الآن — تحقّق من اتصالك أو حاول بعد قليل.');
     });
   }
 
@@ -481,7 +481,7 @@
             '<div class="n">' + esc(c.character.name) + '</div><div class="r">' + esc(c.role) + (va ? ' · ' + esc(va.person.name) : '') + '</div></div>';
         }).join('') + '</div>' : '<p class="muted">لا توجد بيانات شخصيات متاحة.</p>';
       }).catch(function () {
-        var b = $('#chars'); if (b) b.innerHTML = '<p class="muted">تعذّر جلب الشخصيات الآن.</p>';
+        errBox('#chars', 'تعذّر جلب الشخصيات الآن.');
       });
     }, 30);
     return '<section class="section"><div class="section-head"><h2>الشخصيات والمؤدّون</h2></div><div id="chars"><p class="muted">جارٍ الجلب…</p></div></section>';
@@ -509,11 +509,21 @@
         }).join('') + '</div>';
         box.innerHTML = h || '<p class="muted">لا توجد بيانات إضافية.</p>';
       }).catch(function () {
-        var b = $('#rel'); if (b) b.innerHTML = '<p class="muted">تعذّر الجلب الآن.</p>';
+        errBox('#rel', 'تعذّر جلب الأعمال ذات الصلة والترشيحات.');
       });
     }, 30);
     return '<section class="section"><div class="section-head"><h2>ذات صلة وترشيحات</h2></div><div id="rel"><p class="muted">جارٍ الجلب…</p></div></section>';
   }
+
+  /* رسالة خطأ مع زر إعادة المحاولة */
+  function errBox(sel, msg) {
+    var b = $(sel); if (!b) return;
+    var id = +((document.querySelector('[data-tab].active') || {}).getAttribute
+      ? (document.querySelector('[data-tab].active') || { getAttribute: function () { return 0; } }).getAttribute('data-id') : 0);
+    b.innerHTML = '<div class="errbox"><p class="muted">' + esc(msg) + '</p>' +
+      '<button class="btn" data-retry="' + String(sel).replace('#', '') + '" data-rid="' + (CUR_ID || id) + '" style="padding:6px 14px;font-size:.85rem">⟳ إعادة المحاولة</button></div>';
+  }
+  var CUR_ID = 0;
 
   function viewGenres() {
     var max = Math.max.apply(null, D.g.map(function (g) { return g[2]; }));
@@ -620,6 +630,7 @@
 
   function renderTab(id, tab) {
     var a = byId(id); if (!a) return;
+    CUR_ID = id;
     var body = $('#tabBody'); if (!body) return;
     if (tab === 'overview') body.innerHTML = tabOverview(a);
     else if (tab === 'episodes') body.innerHTML = tabEpisodes(a);
@@ -895,6 +906,17 @@
     var on = localStorage.getItem(NSFWK) === '1';
     try { localStorage.setItem(NSFWK, on ? '0' : '1'); } catch (e) { }
     applyNsfw(); route();
+  });
+
+  /* تفويض عام على مستوى الصفحة لأزرار إعادة المحاولة (تظهر بعد اكتمال bind) */
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-retry]') : null;
+    if (!b) return;
+    var kind = b.getAttribute('data-retry'), id = +b.getAttribute('data-rid') || CUR_ID;
+    var map = { live: 'overview', eps: 'episodes', chars: 'characters', rel: 'related' };
+    try { Object.keys(JK.mem).forEach(function (k) { if (k.indexOf('/anime/' + id) === 0) delete JK.mem[k]; }); } catch (er) { }
+    JK.save();
+    renderTab(id, map[kind] || 'episodes');
   });
 
   /* PWA */
