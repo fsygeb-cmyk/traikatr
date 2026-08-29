@@ -1,0 +1,11 @@
+name = "traikatr-anime"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+# لا حاجة لأي متغيرات أو أسرار: البيانات تُجلب من الخادم (Jikan) مع نسخة مخزّنة كاحتياط.
+
+[build]
+command = ""
+
+[placement]
+mode = "smart"

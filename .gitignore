@@ -5,3 +5,6 @@ dist/
 .env
 .DS_Store
 npm-debug.log*
+
+# بيانات المصدر المؤقتة أثناء بناء البيانات
+.tmp/

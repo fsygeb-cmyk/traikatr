@@ -1,26 +1,21 @@
 {
-  "name": "traikatr",
+  "name": "traikatr-anime",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "description": "موقع أنمي عربي يعمل على Cloudflare Workers مع بيانات حقيقية من MyAnimeList عبر Jikan",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "wrangler dev --ip 0.0.0.0 --port 8787",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "build:data": "node scripts/build-data.mjs",
+    "cf:login": "wrangler login"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/fsygeb-cmyk/traikatr.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/fsygeb-cmyk/traikatr/issues"
-  },
-  "homepage": "https://github.com/fsygeb-cmyk/traikatr#readme",
   "dependencies": {
-    "hono": "^4.13.5"
+    "hono": "^4.6.14"
   },
   "devDependencies": {
-    "wrangler": "^3.114.17"
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^3.114.0"
   }
 }
