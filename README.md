@@ -55,6 +55,29 @@ npm run dev          # http://localhost:8787
 npm run tail     # يعرض السجلات المباشرة من Cloudflare
 ```
 
+## 🌍 النسخة الثابتة (مجلد `docs/`) — رابط عام يعمل فورًا
+
+إلى جانب نسخة الخادم، يولّد المشروع **نسخة ثابتة كاملة** (SPA تعمل في المتصفح بدون أي خادم)
+داخل مجلد `docs/`، يمكن فتحها من أي استضافة ثابتة، ومنها رابط مباشر عبر jsDelivr:
+
+```
+https://cdn.jsdelivr.net/gh/fsygeb-cmyk/traikatr@arena/01a04c21-traikatr/docs/index.html
+```
+
+لبنائها وتحديثها بعد أي تعديل على البيانات:
+
+```bash
+npm run build:static
+```
+
+**GitHub Pages (رابط أقصر وأسرع):** في إعدادات المستودع:
+`Settings → Pages → Build and deployment → Source: Deploy from a branch`
+ثم اختر الفرع `arena/01a04c21-traikatr` والمجلد `/docs` → احفظ.
+سيكون الموقع على: `https://fsygeb-cmyk.github.io/traikatr/`
+
+> ملاحظة: النسخة الثابتة تعرض البيانات المخزّنة (بدون جلب حيّ)، لأن الجلب يتم من المتصفح.
+> نسخة الخادم (Workers) هي التي تجلب البيانات حيّة عبر Jikan.
+
 ## 🔄 تحديث بيانات الأنمي
 
 البيانات مبنية من مستودع بيانات مفتوح (MyAnimeList) عبر سكربت:

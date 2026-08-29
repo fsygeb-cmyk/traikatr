@@ -525,7 +525,23 @@
   });
 
   /* ---------------- التشغيل ---------------- */
-  fetch('data.json').then(function (r) { return r.json(); }).then(function (d) {
+  var SOURCES = [
+    'data.json',
+    './data.json',
+    'https://cdn.jsdelivr.net/gh/fsygeb-cmyk/traikatr@arena/01a04c21-traikatr/docs/data.json'
+  ];
+  function pull(i) {
+    if (i >= SOURCES.length) {
+      $('#app').innerHTML = '<div class="empty-state"><div class="big">⚠️</div><h3>تعذّر تحميل البيانات</h3><p>تأكد أن ملف data.json بجانب index.html.</p></div>';
+      return;
+    }
+    fetch(SOURCES[i]).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(start).catch(function () { pull(i + 1); });
+  }
+
+  function start(d) {
     D = d;
     IDX = new Map(); SINDEX = [];
     D.c.forEach(function (r, i) {
@@ -538,9 +554,9 @@
     route();
     window.addEventListener('hashchange', route);
     badge();
-  }).catch(function (e) {
-    document.getElementById('app').innerHTML = '<div class="empty-state"><div class="big">⚠️</div><h3>تعذّر تحميل البيانات</h3><p>' + esc(String(e)) + '</p></div>';
-  });
+  }
+
+  pull(0);
 
   /* الوضع الليلي */
   var saved = null; try { saved = localStorage.getItem(THEME); } catch (e) { }
