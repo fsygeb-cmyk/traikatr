@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="styles.css">
 <script>
 /* بديل للصور التي لا تُحمّل من بعض الشبكات */
@@ -27,6 +28,7 @@ function imgFallback(img,title){
 </script>
 </head>
 <body>
+<div id="loadBar"></div>
 <header class="header">
   <div class="container header-inner">
     <a class="logo" href="#/"><span class="logo-mark">ت</span><span>ترايكاتر أنمي</span></a>
@@ -36,6 +38,7 @@ function imgFallback(img,title){
       <a href="#/browse?sort=score" data-nav="top">الأعلى تقييماً</a>
       <a href="#/genres" data-nav="genres">التصنيفات</a>
       <a href="#/watchlist" data-nav="watchlist">قائمتي</a>
+      <a href="#/profile" data-nav="profile">ملفي</a>
     </nav>
     <form class="search" id="searchForm" role="search" autocomplete="off">
       <input id="q" type="search" placeholder="ابحث عن أنمي… (مثال: هجوم العمالقة)" aria-label="بحث">

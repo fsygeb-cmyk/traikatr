@@ -221,6 +221,34 @@ button,input,select{font:inherit;color:inherit}
 .footer ul{list-style:none;padding:0;margin:0}
 .footer a:hover{color:var(--accent2)}
 
+/* ---------------- التبويبات والحلقات ---------------- */
+.tabs{display:flex;gap:6px;margin:26px 0 6px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{
+  padding:10px 18px;border:0;background:transparent;color:var(--muted);font-weight:800;cursor:pointer;
+  border-bottom:3px solid transparent;white-space:nowrap;font-size:.95rem
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);border-bottom-color:var(--accent)}
+.eps{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ep{
+  display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 14px;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;transition:.2s
+}
+.ep:hover{border-color:var(--accent)}
+.ep.done{opacity:.6;background:color-mix(in srgb,var(--ok) 8%,var(--surface))}
+.ep .n{font-size:1.2rem;font-weight:900;color:var(--accent);text-align:center}
+.ep .t{font-weight:700;line-height:1.4}
+.ep .m{font-size:.78rem}
+.ep .watch{
+  padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;
+  font-size:.82rem;font-weight:700;white-space:nowrap
+}
+.ep .watch[aria-pressed="true"]{background:var(--ok);color:#062;border-color:transparent}
+.bar{height:8px;border-radius:8px;background:var(--surface2);overflow:hidden;border:1px solid var(--line)}
+.bar div{height:100%;background:var(--grad);transition:width .4s}
+#loadBar{display:none;position:fixed;top:0;inset-inline-start:0;height:3px;width:0;background:var(--grad);z-index:999;transition:width .2s}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:16px}
+
 .toast{
   position:fixed;bottom:24px;inset-inline-start:50%;transform:translate(-50%,80px);background:var(--surface);
   border:1px solid var(--line);padding:12px 20px;border-radius:12px;box-shadow:var(--shadow);z-index:200;

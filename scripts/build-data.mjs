@@ -175,6 +175,16 @@ fs.writeFileSync(path.join(OUT, 'catalog.json'), JSON.stringify(catalog))
 fs.writeFileSync(path.join(OUT, 'synopsis.json'), JSON.stringify(synopses))
 fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify(meta))
 
+/* وضع FULL: يكتب كل البيانات (كل الأنمي وكل الملخصات) في .tmp/full
+   لتستخدمها النسخة الثابتة (لا قيد على حجم الحزمة هناك) */
+if (process.env.FULL === '1') {
+  fs.mkdirSync(path.join(ROOT, '.tmp', 'full'), { recursive: true })
+  fs.writeFileSync(path.join(ROOT, '.tmp', 'full', 'catalog.json'), JSON.stringify(catalog))
+  fs.writeFileSync(path.join(ROOT, '.tmp', 'full', 'synopsis.json'), JSON.stringify(synopses))
+  fs.writeFileSync(path.join(ROOT, '.tmp', 'full', 'meta.json'), JSON.stringify(meta))
+  console.log(`   └ FULL: ${catalog.length.toLocaleString()} أنمي في .tmp/full`)
+}
+
 const size = (f) => (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0) + ' KB'
 console.log('✅  تم بناء البيانات:')
 console.log(`   ├ catalog.json  ${size('catalog.json')}`)
