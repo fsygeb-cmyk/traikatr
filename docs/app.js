@@ -525,9 +525,11 @@
   });
 
   /* ---------------- التشغيل ---------------- */
+  var GH = 'https://raw.githubusercontent.com/fsygeb-cmyk/traikatr/arena/01a04c21-traikatr/docs/';
   var SOURCES = [
     'data.json',
     './data.json',
+    GH + 'data.json',
     'https://cdn.jsdelivr.net/gh/fsygeb-cmyk/traikatr@arena/01a04c21-traikatr/docs/data.json'
   ];
   function pull(i) {
