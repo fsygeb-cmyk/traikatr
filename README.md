@@ -68,6 +68,16 @@ npm run build:data
 - `src/data/synopsis.json` — ملخصات لأفضل 1200 أنمي (`SYNOPSIS_N`)
 - `src/data/meta.json` — التصنيفات والاستوديوهات والسنوات
 
+### حجم الحزمة وحدود Cloudflare
+
+الحزمة الحالية ≈ 2.1 MB مضغوطة إلى **729 KB** (حد الخطة المجانية 1 MiB مضغوطاً).
+لو احتجت تصغيرها (أو أردت بيانات أكثر على خطة مدفوعة):
+
+```bash
+TOP_N=2500 SYNOPSIS_N=600 SYNOPSIS_MAX=350 npm run build:data   # تصغير
+TOP_N=8000 SYNOPSIS_N=3000 npm run build:data                   # توسيع (خطة مدفوعة)
+```
+
 ## 📁 بنية المشروع
 
 ```
