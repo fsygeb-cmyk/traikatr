@@ -64,6 +64,12 @@ npm run tail     # يعرض السجلات المباشرة من Cloudflare
 https://cdn.jsdelivr.net/gh/fsygeb-cmyk/traikatr@arena/01a04c21-traikatr/docs/index.html
 ```
 
+> ⚠️ jsDelivr يُرسل ملفات HTML بنوع `text/plain` أحيانًا فيظهر النص الخام بدل الصفحة.
+> لعرضها كصفحة كاملة استخدم:
+> `https://htmlpreview.github.io/?https://github.com/fsygeb-cmyk/traikatr/blob/arena/01a04c21-traikatr/docs/index.html`
+> (رابط مختصر يعمل مباشرة: **https://clck.ru/3VW2XR**)
+> أو الأفضل: فعّل GitHub Pages كما في الأسفل.
+
 لبنائها وتحديثها بعد أي تعديل على البيانات:
 
 ```bash
