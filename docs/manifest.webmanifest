@@ -1,0 +1,15 @@
+{
+  "name": "ترايكاتر أنمي",
+  "short_name": "ترايكاتر",
+  "description": "دليل الأنمي العربي: آلاف الأنمي، الحلقات، الشخصيات، وقوائم المتابعة",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08080f",
+  "theme_color": "#8b5cf6",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

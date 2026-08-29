@@ -1,0 +1,21 @@
+name = "traikatr-anime"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+# لا حاجة لأي متغيرات أو أسرار: البيانات تُجلب من الخادم (Jikan) مع نسخة مخزّنة كاحتياط.
+
+[build]
+command = ""
+
+[placement]
+mode = "smart"
+
+# ---- الحسابات (اختياري) ----
+# أنشئ مساحة KV مرة واحدة:
+#   npx wrangler kv:namespace create USERS
+# ثم انسخ المعرّفين اللذين يظهران لك هنا وأزل علامات # :
+# [[kv_namespaces]]
+# binding = "USERS"
+# id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+# preview_id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+# للتجربة محلياً بدون إنشاء: npx wrangler dev --kv USERS

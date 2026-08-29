@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+dist/
+.dev.vars
+.env
+.DS_Store
+npm-debug.log*
+
+# بيانات المصدر المؤقتة أثناء بناء البيانات
+.tmp/
