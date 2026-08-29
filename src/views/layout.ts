@@ -25,7 +25,7 @@ export function card(a: Anime): string {
   <div class="card${a.nsfw ? ' nsfw' : ''}"${a.nsfw ? ' data-nsfw="1"' : ''}>
     <a href="/anime/${a.id}" title="${esc(title)}">
       <div class="poster">
-        <img loading="lazy" src="${esc(a.img)}" alt="${esc(title)}" width="168" height="252">
+        <img loading="lazy" src="${esc(a.img)}" alt="${esc(title)}" width="168" height="252" referrerpolicy="no-referrer" onerror="imgFallback(this,'${esc(title)}')">
         ${a.score ? `<div class="score">★ ${a.score.toFixed(2)}</div>` : ''}
         <div class="kind">${esc(typeAr(a.type))}</div>
         ${a.status === 'currently_airing' ? '<div class="badge-live">يعرض الآن</div>' : ''}
@@ -101,6 +101,20 @@ ${o.image ? `<meta property="og:image" content="${esc(o.image)}">` : ''}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
+<script>
+/* بديل للصور التي لا تُحمّل (بعض الشبكات تحجب cdn.myanimelist.net) */
+function imgFallback(img,title){
+  if(!img||img.dataset.fb)return; img.dataset.fb='1';
+  var t=String(title||'').replace(/[&<>]/g,'').slice(0,28);
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450">'
+   +'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+   +'<stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>'
+   +'<rect width="300" height="450" fill="#14141f"/><rect width="300" height="450" fill="url(#g)" opacity="0.28"/>'
+   +'<text x="150" y="215" text-anchor="middle" fill="#eceaf5" font-size="26" font-weight="bold" font-family="sans-serif">'+t+'</text>'
+   +'<text x="150" y="255" text-anchor="middle" fill="#9c9cb5" font-size="18" font-family="sans-serif">🍥 traikatr</text></svg>';
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+</script>
 </head>
 <body>
 <header class="header">

@@ -123,8 +123,8 @@ button,input,select{font:inherit;color:inherit}
 .card{flex:0 0 auto;width:168px;scroll-snap-align:start;position:relative;transition:.25s}
 .card:hover{transform:translateY(-6px)}
 .card .poster{
-  position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--surface2);
-  border:1px solid var(--line);box-shadow:var(--shadow)
+  position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);
+  background:linear-gradient(135deg,rgba(139,92,246,.30),rgba(34,211,238,.22)),var(--surface2)
 }
 .card img{width:100%;height:100%;object-fit:cover;transition:.4s}
 .card:hover img{transform:scale(1.06)}

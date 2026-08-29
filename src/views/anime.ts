@@ -62,7 +62,7 @@ export async function animePage(id: number): Promise<string | null> {
   <div class="detail-bg-wrap"><div class="detail-bg" style="background-image:url('${esc(a.imgLarge || a.img)}')"></div></div>
   <div class="detail">
     <div class="detail-top">
-      <img class="detail-poster" src="${esc(a.img)}" alt="${esc(title)}">
+      <img class="detail-poster" src="${esc(a.img)}" alt="${esc(title)}" referrerpolicy="no-referrer" onerror="imgFallback(this,'${esc(title)}')">
       <div class="detail-info">
         <div class="chips">
           ${a.score ? `<span class="chip score">★ ${a.score.toFixed(2)}</span>` : ''}
@@ -133,7 +133,7 @@ export async function animePage(id: number): Promise<string | null> {
       <div class="char-grid">
         ${a.characters.map((c) => `
           <div class="char">
-            <img loading="lazy" src="${esc(c.img)}" alt="${esc(c.name)}">
+            <img loading="lazy" src="${esc(c.img)}" alt="${esc(c.name)}" referrerpolicy="no-referrer" onerror="imgFallback(this,'${esc(c.name)}')">
             <div class="n">${esc(c.name)}</div>
             <div class="r">${esc(c.role)}${c.va ? ' · ' + esc(c.va) : ''}</div>
           </div>`).join('')}
@@ -155,7 +155,7 @@ export async function animePage(id: number): Promise<string | null> {
         <div class="card">
           <a href="/anime/${r.id}">
             <div class="poster">
-              <img loading="lazy" src="${esc(r.img)}" alt="${esc(displayTitle(r))}">
+              <img loading="lazy" src="${esc(r.img)}" alt="${esc(displayTitle(r))}" referrerpolicy="no-referrer" onerror="imgFallback(this,'${esc(displayTitle(r))}')">
               ${r.score ? `<div class="score">★ ${r.score.toFixed(2)}</div>` : ''}
             </div>
             <div class="title">${esc(displayTitle(r))}</div>

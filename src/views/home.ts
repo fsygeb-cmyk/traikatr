@@ -11,7 +11,7 @@ function hero(a: Anime): string {
   <div class="hero">
     <div class="hero-bg" style="background-image:url('${esc(bg)}')"></div>
     <div class="hero-inner">
-      <img class="hero-poster" src="${esc(a.img)}" alt="${esc(title)}" loading="eager">
+      <img class="hero-poster" src="${esc(a.img)}" alt="${esc(title)}" loading="eager" referrerpolicy="no-referrer" onerror="imgFallback(this,'${esc(title)}')">
       <div class="hero-body">
         <div class="chips">
           ${a.score ? `<span class="chip score">★ ${a.score.toFixed(2)}</span>` : ''}

@@ -8,7 +8,8 @@
     "deploy": "wrangler deploy",
     "tail": "wrangler tail",
     "build:data": "node scripts/build-data.mjs",
-    "cf:login": "wrangler login"
+    "cf:login": "wrangler login",
+    "build:static": "esbuild scripts/build-static.ts --bundle --platform=node --format=esm --outfile=.tmp/build-static.mjs --log-level=error && node .tmp/build-static.mjs"
   },
   "dependencies": {
     "hono": "^4.6.14"
